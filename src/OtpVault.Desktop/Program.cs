@@ -10,7 +10,7 @@ namespace OtpVault.Desktop;
 public static class Program
 {
     [STAThread]
-    public static int Main(string[] args) => AppBuilder.Configure<App>().UsePlatformDetect().StartWithClassicDesktopLifetime(args);
+    public static int Main(string[] args) => AppBuilder.Configure<App>().UsePlatformDetect().With(new X11PlatformOptions { RenderingMode=[X11RenderingMode.Software] }).StartWithClassicDesktopLifetime(args);
 }
 public class App : Application
 {

@@ -43,19 +43,21 @@ public sealed partial class MainWindow : Window
     static readonly IBrush Purple=Brush("#604BDC");
     static readonly IBrush Pale=Brush("#C2CCE2");
     static readonly IBrush Navy=Brush("#131D35");
-    static readonly string Root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"OtpVault");
+    readonly string Root;
     const string DefaultName="main.otpvault";
     string CurrentPath=>Path.Combine(Root,settings.File);
     bool Unlocked=>demo || vault!=null;
     sealed record Options(string File=DefaultName,string Theme="Hệ thống",int Timeout=5,bool Tray=false,string Shortcut="A",bool AutoStart=false);
     Options settings=new();
 
-    public MainWindow(bool demo=false)
+    public MainWindow(bool demo=false,string? dataDirectory=null)
     {
+        Root=dataDirectory??Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData,Environment.SpecialFolderOption.Create),"OtpVault");
         this.demo=demo;
         Title=demo?"OTP Vault   /   Dữ liệu mẫu":"OTP Vault";
         Width=1100;Height=730;MinWidth=900;MinHeight=560;
         WindowStartupLocation=WindowStartupLocation.CenterScreen;
+        if(!Path.IsPathFullyQualified(Root))throw new IOException("Không xác định được thư mục dữ liệu.");
         if(demo)vm.Load(Samples.Generate(8),[]);
         else
         {
@@ -96,7 +98,7 @@ public sealed partial class MainWindow : Window
 
     void Touch()
     {
-        if(!demo && Unlocked && idle.Elapsed>=TimeSpan.FromMinutes(settings.Timeout))Lock();
+        if(!demo && Unlocked && (idle.Elapsed>=TimeSpan.FromMinutes(settings.Timeout) || (DateTimeOffset.UtcNow-lastTick).Duration()>TimeSpan.FromSeconds(20)))Lock();
         idle.Restart();
     }
     void Tick()
@@ -110,9 +112,9 @@ public sealed partial class MainWindow : Window
     void Keys(object? sender,KeyEventArgs e)
     {
         Touch();
-        if(!Unlocked)return;
+        if(!Unlocked){if(overlaid && e.Key==Key.Escape && Content is Control { IsEnabled:true }) Render();return;}
         if(e.KeyModifiers==KeyModifiers.Control && e.Key==Key.L){Lock();e.Handled=true;return;}
-        if(overlaid){if(e.Key==Key.Escape){e.Handled=true;Render();}return;}
+        if(overlaid){if(e.Key==Key.Escape && Content is Control { IsEnabled:true }){e.Handled=true;Render();}return;}
         Action? action=(e.KeyModifiers,e.Key) switch
         {
             (KeyModifiers.Control, Key.F)=>()=>{search.Focus();search.SelectAll();},
@@ -133,6 +135,7 @@ public sealed partial class MainWindow : Window
     {
         if(demo){Notify("Bản mẫu không lưu dữ liệu. Mở ứng dụng bình thường để tạo kho.");return;}
         epoch++;vault?.Dispose();vault=null;
+        list.ContextMenu?.Close();
         vm.Load([],[]);vm.Query="";vm.Category="";
         list.ItemsSource=null;search.Text="";notice="";
         status=new();ticks.Clear();ClearClipboard();
@@ -251,7 +254,7 @@ public sealed partial class MainWindow : Window
     {
         var title=Text(a.Issuer==""?a.Name:a.Issuer,15,Ink,true);
         var sub=Text(a.Issuer==""?a.Group:a.Name,13,Muted);
-        var icon=Box(Text(title.Text![..1].ToUpperInvariant(),17,Violet,true),Brush(Dark?"#333353":"#EDEAFF"),11);
+        var icon=Box(Text(System.Globalization.StringInfo.GetNextTextElement(title.Text!).ToUpperInvariant(),17,Violet,true),Brush(Dark?"#333353":"#EDEAFF"),11);
         icon.Width=icon.Height=40;icon.HorizontalAlignment=Avalonia.Layout.HorizontalAlignment.Left;
         ((TextBlock)icon.Child!).HorizontalAlignment=Avalonia.Layout.HorizontalAlignment.Center;
         var code=Text("",quick?19:22,Violet,true);

@@ -19,6 +19,14 @@ jobs:
           dotnet-version: '10.0.x'
       - run: dotnet restore --locked-mode
       - run: dotnet test -c Release --no-restore
+        env:
+          OTP_TEST_OUTPUT: ${{ github.workspace }}/rfc-sample.otpvault
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rfc-sample-${{ matrix.rid }}
+          path: rfc-sample.otpvault
+          if-no-files-found: error
+          retention-days: 1
       - run: dotnet publish src/OtpVault.Desktop -c Release -r ${{ matrix.rid }} --self-contained true -o artifacts/app -p:RestoreLockedMode=false
       - name: Linux desktop smoke
         if: runner.os == 'Linux'
@@ -48,3 +56,24 @@ jobs:
             artifacts/OTP-Vault-*
             artifacts/SHA256SUMS
             smoke-*.png
+  portability:
+    needs: verify
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-latest, source: win-x64 }
+          - { os: windows-latest, source: linux-x64 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/download-artifact@v4
+        with:
+          name: rfc-sample-${{ matrix.source }}
+      - run: dotnet restore --locked-mode
+      - run: dotnet test tests/OtpVault.Integration.Tests -c Release --no-restore --filter FullyQualifiedName~PortabilityTests
+        env:
+          OTP_TEST_INPUT: ${{ github.workspace }}/rfc-sample.otpvault

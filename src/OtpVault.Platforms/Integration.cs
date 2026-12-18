@@ -17,7 +17,7 @@ public static class Integration
         }
         else
         {
-            var dir=Directory.CreateDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"autostart"));
+            var dir=Directory.CreateDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData,Environment.SpecialFolderOption.Create),"autostart"));
             var path=Path.Combine(dir.FullName,"otp-vault.desktop");
             if(exe.IndexOfAny(['"',(char)96,'$','%','\\'])>=0)throw new InvalidOperationException();
             if(enabled)File.WriteAllText(path,$"[Desktop Entry]\nType=Application\nName=OTP Vault\nExec=\"{exe}\"\n");else File.Delete(path);
