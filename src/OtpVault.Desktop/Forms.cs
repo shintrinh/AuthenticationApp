@@ -159,14 +159,17 @@ public sealed partial class MainWindow
         advanced.ColumnSpacing = 10;
         var remove = Btn("Xóa tài khoản", () => Delete(a!)); remove.IsVisible = a != null;
         var groupRow = GridOf("*,Auto", "Auto", group, existing); groupRow.ColumnSpacing = 10;
+        var save = Btn("Lưu tài khoản", () =>
+        {
+            if (!int.TryParse(Value(period), out var p)) { Notify("Chu kỳ phải là số giây."); return; }
+            Upsert(new(a?.Id ?? Guid.NewGuid(), Trim(issuer), Trim(name), Trim(secret) == "" ? a?.Secret ?? "" : Trim(secret), Trim(group),
+                Trim(notes), (string)algo.SelectedItem!, (int)digits.SelectedItem!, p, a?.Favorite ?? false, a?.LastUsed ?? 0));
+        }, true);
+        save.IsDefault = true;
         Page(a == null ? "Thêm tài khoản" : "Sửa tài khoản", issuer, name, secret, groupRow, notes,
             new Expander { Header = "Thông số TOTP", Content = advanced, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch },
-            Row(10, Btn("Lưu tài khoản", () =>
-            {
-                if (!int.TryParse(Value(period), out var p)) { Notify("Chu kỳ phải là số giây."); return; }
-                Upsert(new(a?.Id ?? Guid.NewGuid(), Trim(issuer), Trim(name), Trim(secret) == "" ? a?.Secret ?? "" : Trim(secret), Trim(group),
-                    Trim(notes), (string)algo.SelectedItem!, (int)digits.SelectedItem!, p, a?.Favorite ?? false, a?.LastUsed ?? 0));
-            }, true), remove));
+            Row(10, save, remove));
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => { issuer.Focus(); issuer.SelectAll(); });
     }
 
     void BackupMenu()

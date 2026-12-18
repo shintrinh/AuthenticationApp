@@ -11,6 +11,7 @@ using Xunit;
 using ZXing;
 using ZXing.QrCode;
 
+[Collection("Desktop")]
 public class DesktopTests
 {
     public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UseSkia()
@@ -20,7 +21,7 @@ public class DesktopTests
     {
         using var session = HeadlessUnitTestSession.StartNew(typeof(DesktopTests));
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(75));
-        await session.Dispatch(async () =>
+        await session.Dispatch<bool>(async () =>
         {
             var dir = Directory.CreateTempSubdirectory();
             var w = new MainWindow(false, dir.FullName);
@@ -93,6 +94,7 @@ public class DesktopTests
                 w.KeyPressQwerty(Avalonia.Input.PhysicalKey.L, Avalonia.Input.RawInputModifiers.Control);
                 await WaitFor("Mở khóa");
                 Assert.Empty(All<ListBox>());
+                return true;
             }
             finally { w.Close(); dir.Delete(true); }
         }, timeout.Token);
