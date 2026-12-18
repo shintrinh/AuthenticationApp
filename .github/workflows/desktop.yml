@@ -77,3 +77,31 @@ jobs:
       - run: dotnet test tests/OtpVault.Integration.Tests -c Release --no-restore --filter FullyQualifiedName~PortabilityTests
         env:
           OTP_TEST_INPUT: ${{ github.workspace }}/rfc-sample.otpvault
+  prerelease:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && contains(github.ref, '-rc.')
+    needs: portability
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: OTP-Vault-*
+          path: bundles
+      - name: Verify packages and publish a release candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -eu
+          for platform in win-x64 linux-x64; do
+            (cd "bundles/OTP-Vault-$platform/artifacts" && sha256sum --check SHA256SUMS)
+          done
+          cp bundles/OTP-Vault-win-x64/artifacts/OTP-Vault-win-x64.zip .
+          cp bundles/OTP-Vault-linux-x64/artifacts/OTP-Vault-linux-x64.tar.gz .
+          sha256sum OTP-Vault-win-x64.zip OTP-Vault-linux-x64.tar.gz > SHA256SUMS
+          gh release create "$TAG" --verify-tag --prerelease --title "OTP Vault $TAG" \
+            --notes "Bản thử nghiệm cho Windows và Linux x64. Giải nén toàn bộ gói. Chạy OtpVault.Desktop với --demo để xem dữ liệu giả. Bản dựng chưa ký và chưa qua kiểm toán độc lập. Giữ mã khôi phục và thử với tài khoản phụ trước." \
+            OTP-Vault-win-x64.zip OTP-Vault-linux-x64.tar.gz SHA256SUMS

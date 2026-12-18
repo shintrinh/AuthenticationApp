@@ -1,6 +1,6 @@
 # OTP Vault — Kế hoạch phát triển ứng dụng quản lý mã xác thực
 
-**Trạng thái** · Kế hoạch triển khai từ v0.1 đến v1.0  
+**Trạng thái** · Kế hoạch gốc v0.1 đến v1.0. Xem [kết quả và giới hạn của bản RC](TESTING.md).
 **Nền tảng** · Windows x64 và Linux x64  
 **Công nghệ** · C# trên .NET 10 LTS, Avalonia UI, FluentTheme và SQLite
 
