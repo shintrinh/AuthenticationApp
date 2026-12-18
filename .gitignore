@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+**/TestResults/
+.vs/
+.idea/
+*.user
+*.sqlite*
+*.otpvault*
+*.db*
+*.pfx
+.env
+artifacts/
+**/.avalonia-build-tasks/
