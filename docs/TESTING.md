@@ -1,4 +1,4 @@
-# OTP Vault 1.0.0-rc.1 — Kiểm thử và giới hạn
+# OTP Vault 1.0.0-rc.2 — Kiểm thử và giới hạn
 
 ## Phạm vi xác minh
 
@@ -54,3 +54,9 @@ Lệnh cuối cần phiên đồ họa. Trên Linux có thể dùng `xvfb-run -a
 - Quét vùng dùng công cụ chụp màn hình của Windows, GNOME Screenshot hoặc Spectacle. Sau khi chọn vùng, nhấn **QR từ clipboard**. Cũng có thể nhập ảnh từ tệp. Không tự đọc ảnh nền hoặc tải ảnh lên mạng.
 - Tên nhóm nằm trong mục lục mã hóa của SQLite. Thiết lập giao diện, phím tắt và tên tệp kho nằm trong settings.json. Chưa triển khai di chuyển giữa nhiều phiên bản lược đồ.
 - Phiên bản đầu chỉ hỗ trợ TOTP. Không cấp quyền truy cập từ xa, không đồng bộ đám mây và không tự điền vào trình duyệt.
+
+### Trường hợp hồi quy trong cửa sổ nhanh
+
+Lần chạy RC1 với 10.000 tài khoản giả trên X11 phát hiện lỗi khi Avalonia tạm thời truyền hàng rỗng lúc lọc danh sách. Đã hủy phát hành RC1. RC2 xử lý hàng rỗng cho cả tài khoản và danh sách xem trước khi nhập. Đã thử lại trên Xvfb bằng thao tác Ctrl + Alt + A, nhập tên để lọc 10.000 dòng còn một dòng rồi khóa bằng Ctrl + L. [Ảnh kết quả bằng dữ liệu giả](images/quick.png).
+
+Giao diện đang hiển thị 10.000 mục có thể dùng hơn 100 MiB. Ở bản RC1, RSS quan sát được sau 60 giây là 162 MiB khi mở kho. Đây là phép đo khác với mục tiêu khi chạy nền. RC2 ngừng cập nhật các mã trên giao diện khi thu nhỏ hoặc ẩn cửa sổ.

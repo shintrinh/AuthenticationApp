@@ -19,7 +19,7 @@ public class DesktopTests
     public async Task CreateAddFilterLockAndReopen()
     {
         using var session = HeadlessUnitTestSession.StartNew(typeof(DesktopTests));
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(35));
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(75));
         await session.Dispatch(async () =>
         {
             var dir = Directory.CreateTempSubdirectory();
@@ -33,7 +33,7 @@ public class DesktopTests
                     .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 async Task WaitFor(string button)
                 {
-                    for (int i = 0; i < 250; i++)
+                    for (int i = 0; i < 600; i++)
                     {
                         await Task.Delay(25);
                         if (All<Button>().Any(x => (x.Content as string)?.Contains(button) == true)) return;
@@ -71,6 +71,28 @@ public class DesktopTests
                 using var bitmap = new WriteableBitmap(new PixelSize(300, 300), new Vector(96, 96), Avalonia.Platform.PixelFormat.Bgra8888, Avalonia.Platform.AlphaFormat.Opaque);
                 using (var pixels = bitmap.Lock()) System.Runtime.InteropServices.Marshal.Copy(data.Pixels, 0, pixels.Address, data.Pixels.Length);
                 Assert.Equal(uri, Qr.Decode(bitmap));
+
+                // Multiple visible rows are detached when the quick filter narrows the result.
+                // Avalonia can transiently present a null item during that transition.
+                w.KeyPressQwerty(Avalonia.Input.PhysicalKey.L, Avalonia.Input.RawInputModifiers.Control);
+                await WaitFor("Mở khóa");
+                using (var vault = OtpVault.Infrastructure.Vault.Open(Path.Combine(dir.FullName,"main.otpvault"), pw))
+                    vault.Save(Samples.Generate(10000), []);
+                Fill("Mật khẩu chính",pw);
+                Click("Mở khóa");
+                await WaitFor("Thu gọn");
+                Click("Thu gọn");
+                await WaitFor("Mở đầy đủ");
+                await WaitFor("Sao chép");
+                foreach (var term in new[] { "demo", "demo99", "demo9923", "", "demo9923" })
+                {
+                    Fill("Tìm dịch vụ",term);
+                    await Task.Delay(100);
+                }
+                Assert.Single(All<ListBox>().Single().Items);
+                w.KeyPressQwerty(Avalonia.Input.PhysicalKey.L, Avalonia.Input.RawInputModifiers.Control);
+                await WaitFor("Mở khóa");
+                Assert.Empty(All<ListBox>());
             }
             finally { w.Close(); dir.Delete(true); }
         }, timeout.Token);

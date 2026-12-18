@@ -4,7 +4,7 @@
 
 Ứng dụng tạo mã xác thực TOTP ngoại tuyến cho Windows và Linux x64. Một kho dùng chung cho các trình duyệt, hỗ trợ giao diện tiếng Việt, tìm kiếm bằng bàn phím và sao lưu có mật khẩu.
 
-**Bản thử nghiệm 1.0.0-rc.1** · [Tải bản dựng](https://github.com/shintrinh/AuthenticationApp/releases) · [Kết quả kiểm thử](docs/TESTING.md) · [Kế hoạch](docs/OTP-Vault.md) · [Giao diện tối](docs/images/otp-vault-dark.png)
+**Bản thử nghiệm 1.0.0-rc.2** · [Tải bản dựng](https://github.com/shintrinh/AuthenticationApp/releases) · [Kết quả kiểm thử](docs/TESTING.md) · [Kế hoạch](docs/OTP-Vault.md) · [Giao diện tối](docs/images/otp-vault-dark.png)
 
 ![Giao diện sáng của OTP Vault với tám tài khoản mẫu](docs/images/otp-vault.png)
 

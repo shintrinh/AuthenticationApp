@@ -276,6 +276,7 @@ public sealed partial class MainWindow
             ItemsSource = values,
             ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<ImportItem>((i, _) =>
             {
+                if (i is null) return new Border();
                 var check = new CheckBox { Content = i.ToString(), IsChecked = selected.Contains(i), IsEnabled = i.Valid };
                 check.IsCheckedChanged += (_, _) => { if (check.IsChecked == true) selected.Add(i); else selected.Remove(i); };
                 return check;

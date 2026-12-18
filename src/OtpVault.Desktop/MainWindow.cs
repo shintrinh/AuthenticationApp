@@ -24,6 +24,7 @@ public sealed partial class MainWindow : Window
     Vault? vault;
     readonly DispatcherTimer clock = new() { Interval = TimeSpan.FromMilliseconds(500) };
     readonly Stopwatch idle = Stopwatch.StartNew();
+    long lastDraw = -1;
     DateTimeOffset lastTick = DateTimeOffset.UtcNow;
     int epoch;
     bool quick, exit;
@@ -107,6 +108,8 @@ public sealed partial class MainWindow : Window
         if (!demo && Unlocked && (idle.Elapsed >= TimeSpan.FromMinutes(settings.Timeout) ||
             (now - lastTick).Duration() > TimeSpan.FromSeconds(20))) Lock();
         lastTick = now;
+        if (!IsVisible || WindowState == WindowState.Minimized || now.ToUnixTimeSeconds() == lastDraw) return;
+        lastDraw = now.ToUnixTimeSeconds();
         foreach (var tick in ticks.ToArray()) tick(now);
     }
     void Keys(object? sender, KeyEventArgs e)
@@ -221,7 +224,7 @@ public sealed partial class MainWindow : Window
             Background = PanelColor,
             BorderThickness = new(0),
             Padding = new(0),
-            ItemTemplate = new FuncDataTemplate<Account>((a, _) => AccountRow(a), false)
+            ItemTemplate = new FuncDataTemplate<Account>((a, _) => a is null ? new Border() : AccountRow(a), false)
         };
         list.Styles.Add(new Style(x => x.OfType<ListBoxItem>())
         {
