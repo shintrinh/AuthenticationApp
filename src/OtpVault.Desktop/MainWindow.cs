@@ -122,6 +122,7 @@ public sealed partial class MainWindow : Window
         {
             (KeyModifiers.Control, Key.F) => () => { search.Focus(); search.SelectAll(); }
             ,
+            (KeyModifiers.None, Key.F2) when (search.IsFocused || list.IsKeyboardFocusWithin) && list.SelectedItem is Account selected => () => Edit(selected),
             (KeyModifiers.Control, Key.N) => () => Edit(),
             (KeyModifiers.Control | KeyModifiers.Shift, Key.Q) => Scan,
             (_, Key.Escape) when quick => LeaveQuick,
@@ -302,7 +303,7 @@ public sealed partial class MainWindow : Window
         var copy = Btn("Sao chép", () => Copy(a), false, "Sao chép mã OTP"); copy.Foreground = Violet;
         var favorite = Btn(a.Favorite ? "★" : "☆", () => Upsert(a with { Favorite = !a.Favorite }), false, "Yêu thích");
         favorite.FontSize = 19; favorite.Foreground = a.Favorite ? Brush("#DC941F") : Muted; favorite.Padding = new(6);
-        var menu = Btn("•••", () => Edit(a), false, "Sửa hoặc xóa"); menu.Padding = new(7);
+        var menu = Btn("•••", () => Edit(a), false, "Sửa hoặc xóa (F2)"); menu.Padding = new(7);
         var name = Stack(3, title, sub); name.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center;
         var grid = quick ? GridOf("*,116,65,90", "*", name, code, countdown, copy) :
             GridOf("52,*,40,127,68,97,36", "*", icon, name, favorite, code, countdown, copy, menu);
