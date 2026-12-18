@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  
+  <ItemGroup>
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" />
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="Konscious.Security.Cryptography.Argon2" />
+    <ProjectReference Include="../../src/OtpVault.Core/OtpVault.Core.csproj" />
+  </ItemGroup>
+</Project>
