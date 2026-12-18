@@ -1,0 +1,50 @@
+name: Desktop
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, rid: linux-x64 }
+          - { os: windows-latest, rid: win-x64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet restore --locked-mode
+      - run: dotnet test -c Release --no-restore
+      - run: dotnet publish src/OtpVault.Desktop -c Release -r ${{ matrix.rid }} --self-contained true -o artifacts/app -p:RestoreLockedMode=false
+      - name: Linux desktop smoke
+        if: runner.os == 'Linux'
+        run: xvfb-run -a ./artifacts/app/OtpVault.Desktop --smoke
+      - name: Windows desktop smoke
+        if: runner.os == 'Windows'
+        run: |
+          $p = Start-Process ./artifacts/app/OtpVault.Desktop.exe -ArgumentList '--smoke' -Wait -PassThru
+          exit $p.ExitCode
+      - name: Package Linux
+        if: runner.os == 'Linux'
+        run: |
+          cd artifacts
+          tar -czf OTP-Vault-linux-x64.tar.gz -C app .
+          sha256sum *.tar.gz > SHA256SUMS
+      - name: Package Windows
+        if: runner.os == 'Windows'
+        run: |
+          cd artifacts
+          Compress-Archive -Path app/* -DestinationPath OTP-Vault-win-x64.zip
+          $hash = (Get-FileHash OTP-Vault-win-x64.zip).Hash
+          "$hash  OTP-Vault-win-x64.zip" | Set-Content SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OTP-Vault-${{ matrix.rid }}
+          path: |
+            artifacts/OTP-Vault-*
+            artifacts/SHA256SUMS
+            smoke-*.png
