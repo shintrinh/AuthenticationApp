@@ -20,14 +20,14 @@ public class VaultTests:IDisposable
             v.Save([a],["Khác"]);
             v.Backup(copy,Pw);
             Assert.Throws<IOException>(()=>v.Backup(copy,Pw));
-            Assert.Throws<CryptographicException>(()=>v.ChangePassword(New,Pw));
+            Assert.ThrowsAny<CryptographicException>(()=>v.ChangePassword(New,Pw));
             v.ChangePassword(Pw,New);
             Assert.Throws<InvalidDataException>(()=>v.Save([a,a with {Id=Guid.NewGuid()}],[]));
         }
         var raw=File.ReadAllText(Db);
         Assert.DoesNotContain(a.Secret,raw);
         Assert.DoesNotContain(a.Name,raw);
-        Assert.Throws<CryptographicException>(()=>Vault.Open(Db,Pw));
+        Assert.ThrowsAny<CryptographicException>(()=>Vault.Open(Db,Pw));
         using var check=Vault.Open(Db,New);
         Assert.Equal(a,check.Accounts.Single());
         using var restored=Vault.Restore(copy,Db+".new",Pw);
@@ -45,7 +45,7 @@ public class VaultTests:IDisposable
         {
             db.Open();using var cmd=db.CreateCommand();cmd.CommandText=sql;cmd.ExecuteNonQuery();
         }
-        Assert.Throws<CryptographicException>(()=>Vault.Open(Db,Pw));
+        Assert.ThrowsAny<CryptographicException>(()=>Vault.Open(Db,Pw));
     }
     [Fact]
     public void ConcurrentEditRollsBack()

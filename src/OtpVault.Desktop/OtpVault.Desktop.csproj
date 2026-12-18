@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>WinExe</OutputType><AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault></PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="logo.png" />
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="ZXing.Net" />
+    <ProjectReference Include="../../src/OtpVault.Core/OtpVault.Core.csproj" />
+    <ProjectReference Include="../../src/OtpVault.Infrastructure/OtpVault.Infrastructure.csproj" />
+    <ProjectReference Include="../../src/OtpVault.Platforms/OtpVault.Platforms.csproj" />
+  </ItemGroup>
+</Project>

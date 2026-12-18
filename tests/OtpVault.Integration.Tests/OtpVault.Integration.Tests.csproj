@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  
+  <ItemGroup>
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Avalonia.Headless" />
+    <ProjectReference Include="../../src/OtpVault.Core/OtpVault.Core.csproj" />
+    <ProjectReference Include="../../src/OtpVault.Infrastructure/OtpVault.Infrastructure.csproj" />
+    <ProjectReference Include="../../src/OtpVault.Desktop/OtpVault.Desktop.csproj" />
+  </ItemGroup>
+</Project>

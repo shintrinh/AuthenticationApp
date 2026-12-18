@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OtpVault.Core/OtpVault.Core.csproj" />
+    <Project Path="src/OtpVault.Desktop/OtpVault.Desktop.csproj" />
+    <Project Path="src/OtpVault.Infrastructure/OtpVault.Infrastructure.csproj" />
+    <Project Path="src/OtpVault.Platforms/OtpVault.Platforms.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OtpVault.Core.Tests/OtpVault.Core.Tests.csproj" />
+    <Project Path="tests/OtpVault.Integration.Tests/OtpVault.Integration.Tests.csproj" />
+  </Folder>
+</Solution>
